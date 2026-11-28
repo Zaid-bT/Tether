@@ -26,7 +26,7 @@ fun EmergencyDialog(pkg: String, onGranted: () -> Unit, onDismiss: () -> Unit) {
     }
 
     val minutes = EmergencyManager.GRANT_MS / 60_000
-    val canConfirm = secondsLeft == 0 && reason.trim().length >= 5
+    val canConfirm = (secondsLeft == 0) && (reason.trim().length >= 5)
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -49,9 +49,10 @@ fun EmergencyDialog(pkg: String, onGranted: () -> Unit, onDismiss: () -> Unit) {
         },
         confirmButton = {
             TextButton(
-                enabled = canConfirm,
+                enabled = canConfirm,  //button disabled until canConfirm is true
                 onClick = {
                     scope.launch {
+                        //saves the grant first and then calls onGranted()...order is important
                         EmergencyManager.grant(context, pkg, reason.trim())
                         onGranted()
                     }
