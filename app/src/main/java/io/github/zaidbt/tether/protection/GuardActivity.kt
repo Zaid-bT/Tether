@@ -1,3 +1,5 @@
+//passcode prompt that covers a protected settings screen
+
 package io.github.zaidbt.tether.protection
 
 import android.content.Intent
@@ -12,7 +14,7 @@ import io.github.zaidbt.tether.passcode.PasscodeDialog
 import io.github.zaidbt.tether.ui.theme.TetherTheme
 
 // Passcode prompt shown over a protected settings screen
-class GuardActivity : ComponentActivity() {
+class GuardActivity : ComponentActivity() {  //Activity: full screen
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         onBackPressedDispatcher.addCallback(this) { goHome() }
@@ -26,11 +28,12 @@ class GuardActivity : ComponentActivity() {
         }
     }
 
+    //sends user to the home screen and closes the current Activity
     private fun goHome() {
         startActivity(
-            Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+            Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)  //intent to go back to home screen/launcher
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         )
-        finish()
+        finish()  //finishes the current activity so pressing back wont return to it
     }
 }
