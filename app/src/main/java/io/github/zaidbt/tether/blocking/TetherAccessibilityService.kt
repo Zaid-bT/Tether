@@ -1,3 +1,5 @@
+//This is the engine. Android notifies it whenever the window on screen changes.
+
 package io.github.zaidbt.tether.blocking
 
 import android.accessibilityservice.AccessibilityService
@@ -22,23 +24,18 @@ import io.github.zaidbt.tether.data.TetherDatabase
 import io.github.zaidbt.tether.passcode.PasscodeManager
 
 class TetherAccessibilityService : AccessibilityService() {
-
-    // Background scope for database and timer work
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-
-    // Timer watching the currently limited app
-    private var watchJob: Job? = null
-    // Avoids opening the prompt twice for back-to-back events
-    private var lastGuardAt = 0L
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)  // Background scope for database and timer work
+    private var watchJob: Job? = null   // Timer watching the currently limited app
+    private var lastGuardAt = 0L   // Avoids opening the prompt twice for back-to-back events
 
     // Runs every time the service starts, including after Xiaomi restarts the process
     override fun onServiceConnected() {
-        scope.coroutineContext.cancelChildren()
+        scope.coroutineContext.cancelChildren()  //cancels any coroutines from earlier start
         scope.launch {
             // Keep the in-memory rules in sync with the saved rules
             TetherDatabase.get(applicationContext).blockRuleDao().observeAll()
                 .collect { rules ->
-                    BlockedApps.limits.value = rules.associate { it.packageName to it.limitMinutes }
+                    BlockedApps.limits.value = rules.associate { it.packageName to it.limitMinutes }  //maps package to limit
                 }
         }
     }
@@ -50,7 +47,7 @@ class TetherAccessibilityService : AccessibilityService() {
         val cls = event.className?.toString() ?: ""
         val title = event.text.joinToString(" ")
 
-        Log.d("Tether", "foreground: $pkg")
+        Log.d("Tether", "foreground: $pkg")  //writes the log line and updates the shared state the ui reads
         ForegroundMonitor.current.value = pkg
 
         // Discovery log: lets us tune the guard rules per phone
@@ -63,7 +60,7 @@ class TetherAccessibilityService : AccessibilityService() {
             val now = SystemClock.elapsedRealtime()
             if (now - lastGuardAt > 1_500) {
                 lastGuardAt = now
-                startActivity(
+                startActivity( // Avoids opening the prompt twice for back-to-back events
                     Intent(this, GuardActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 )
             }
@@ -95,6 +92,8 @@ class TetherAccessibilityService : AccessibilityService() {
                 continue
             }
 
+            //If time is up, show the block screen and finish.
+            //Otherwise sleep for exactly the remaining time, then loop to re-measure. The service never polls every second.
             val remaining = limitMinutes * 60_000L - usage.usedMs
             Log.d("Tether", "$pkg used=${usage.usedMs / 1000}s remaining=${remaining / 1000}s")
             if (remaining <= 0) {
@@ -107,16 +106,16 @@ class TetherAccessibilityService : AccessibilityService() {
 
     private fun showBlockScreen(pkg: String) {
         val intent = Intent(this, BlockActivity::class.java)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-            .putExtra(BlockActivity.EXTRA_PACKAGE, pkg)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)  //NEW_TASK is required because a service has no Activity of its own to launch from.CLEAR_TOP reuses an existing block screen instead of stacking a second one.
+            .putExtra(BlockActivity.EXTRA_PACKAGE, pkg)  //attaches the blocked package
         startActivity(intent)
     }
 
-    // Required override; nothing to do
+    // Required override by Android; nothing to do
     override fun onInterrupt() {}
 
     override fun onDestroy() {
         scope.cancel()
-        super.onDestroy()
+        super.onDestroy()  //cancels every coroutine
     }
 }
