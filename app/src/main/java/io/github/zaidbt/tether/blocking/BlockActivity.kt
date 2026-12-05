@@ -18,7 +18,7 @@ import io.github.zaidbt.tether.ui.theme.TetherTheme
 // Full-screen page shown when a blocked app is opened
 class BlockActivity : ComponentActivity() {
 
-    override fun onCreate(savedInstanceState: Bundle?) {
+    override fun onCreate(savedInstanceState: Bundle?) {  //runs Activity on creation
         super.onCreate(savedInstanceState)
 
         // Back button also goes home, so it can't be used to peek at the app
@@ -27,15 +27,15 @@ class BlockActivity : ComponentActivity() {
         // Look up the blocked app's display name
         val pkg = intent.getStringExtra(EXTRA_PACKAGE) ?: ""
         val appName = try {
-            packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
+            packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()  //returns display name of app
         } catch (e: Exception) {
             pkg
         }
 
         setContent {
             TetherTheme {
-                var usesLeft by remember { mutableIntStateOf(0) }
-                var showDialog by remember { mutableStateOf(false) }
+                var usesLeft by remember { mutableIntStateOf(0) }  //emergency unlocks left
+                var showDialog by remember { mutableStateOf(false) }  //emergency dialog is on screen or not
 
                 // Check how many emergency unlocks remain today
                 LaunchedEffect(Unit) { usesLeft = EmergencyManager.usesLeft(applicationContext) }
@@ -71,7 +71,7 @@ class BlockActivity : ComponentActivity() {
         }
     }
 
-    // Reopen the app that was blocked, then close this page
+    // Reopen the app that was blocked when emergency unlock granted, then close this page
     private fun openApp(pkg: String) {
         packageManager.getLaunchIntentForPackage(pkg)?.let { startActivity(it) }
         finish()
@@ -83,9 +83,10 @@ class BlockActivity : ComponentActivity() {
             Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         )
-        finish()
+        finish()  //closes the block screen
     }
 
+    // Defines a compile-time constant string used as an Intent extra key.
     companion object {
         const val EXTRA_PACKAGE = "blocked_package"
     }
