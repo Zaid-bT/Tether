@@ -45,16 +45,15 @@ data class AppItem(val label: String, val packageName: String)
 
 // Returns every app that has a launcher icon (i.e. apps the user can open).
 // Needs the <queries> block in AndroidManifest.xml, otherwise Android 11+
-// returns an empty list because it hides other apps from us.
+// returns an empty list because it hides other apps
 fun loadLaunchableApps(context: Context): List<AppItem> {
-    val pm = context.packageManager
+    val pm = context.packageManager  //packageManager is android's app registry
 
     // Ask the system: "which activities respond to MAIN + LAUNCHER?"
     // That is exactly the set of apps shown in the app drawer.
     val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
 
-    // Android 13 (API 33) introduced a new version of this call and
-    // deprecated the old one, so we pick based on the device's Android version.
+    // Android 13 (API 33) introduced a new version of this call and deprecated the old one
     val results = if (Build.VERSION.SDK_INT >= 33) {
         pm.queryIntentActivities(intent, PackageManager.ResolveInfoFlags.of(0))
     } else {
@@ -84,10 +83,9 @@ class MainActivity : ComponentActivity() {
         // Everything inside setContent is Jetpack Compose UI
         setContent {
             TetherTheme {
-                // Scaffold provides the basic screen layout and tells us how much
-                // space the system bars take (innerPadding) so content isn't hidden
+                // Scaffold provides the basic screen layout and tells us how much space the system bars take (innerPadding) so content isn't hidden
                 Scaffold(modifier = Modifier.fillMaxSize()) { padding ->
-                    AppRoot(Modifier.padding(padding))
+                    AppRoot(Modifier.padding(padding))  //starting screen
                 }
             }
         }
@@ -104,10 +102,10 @@ fun AppPickerScreen(modifier: Modifier = Modifier) {
         value = withContext(Dispatchers.IO) { loadLaunchableApps(context) }
     }
 
-    var query by remember { mutableStateOf("") }
-    var selected by remember { mutableStateOf(setOf<String>()) }
-    var limitText by remember { mutableStateOf("30") } // daily minutes for ticked apps
-    var showCode by remember { mutableStateOf(false) }
+    var query by remember { mutableStateOf("") }  //search text
+    var selected by remember { mutableStateOf(setOf<String>()) }  //packages ticked in the list; set, so no duplicates
+    var limitText by remember { mutableStateOf("30") } //daily minutes for ticked apps
+    var showCode by remember { mutableStateOf(false) } //passcode dialog on screen or not
 
     val scope = rememberCoroutineScope()
     val db = remember { TetherDatabase.get(context) }
@@ -125,7 +123,7 @@ fun AppPickerScreen(modifier: Modifier = Modifier) {
         val minutes = limitText.toIntOrNull() ?: 0
         scope.launch {
             val result = withContext(Dispatchers.IO) {
-                RuleRepository.save(context, selected.map { BlockRule(it, minutes) })
+                RuleRepository.save(context, selected.map { BlockRule(it, minutes) })  //same limit for every app
             }
             if (result == SaveResult.NeedsCode) showCode = true
         }
@@ -138,6 +136,7 @@ fun AppPickerScreen(modifier: Modifier = Modifier) {
         )
     }
 
+    //apps whose name contains the search text
     val shown = apps.filter { it.label.contains(query, ignoreCase = true) }
 
     Column(modifier.padding(horizontal = 16.dp)) {
