@@ -1,5 +1,6 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
 
+    <!-- Window theme used before and behind Compose: light, no action bar.
+         Compose colors come from ui/theme, not from here. -->
     <style name="Theme.Tether" parent="android:Theme.Material.Light.NoActionBar" />
 </resources>

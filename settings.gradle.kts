@@ -1,5 +1,6 @@
 pluginManagement {
     repositories {
+        // Google's repo, limited to Android and Google plugin groups
         google {
             content {
                 includeGroupByRegex("com\\.android.*")
@@ -12,9 +13,11 @@ pluginManagement {
     }
 }
 plugins {
+    // Downloads a matching JDK automatically when the toolchain asks for one
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
 dependencyResolutionManagement {
+    // Modules may not declare their own repositories; everything comes from here
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()
@@ -22,5 +25,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Tether"
-include(":app")
+rootProject.name = "Tether"   // project name in the IDE and Gradle
+include(":app")               // the one module of this project

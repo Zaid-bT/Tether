@@ -1,4 +1,6 @@
 <resources>
+    <!-- App name under the icon and in dialogs; also compared against window titles by ScreenGuard -->
     <string name="app_name">Tether</string>
+    <!-- Shown under the service name in Accessibility settings; the privacy claim lives here -->
     <string name="accessibility_description">Tether checks which app is open so it can enforce the time limits you set. It does not read screen content.</string>
 </resources>

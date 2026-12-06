@@ -11,11 +11,15 @@
         </intent>
     </queries>
 
+    <!-- Read per-app usage time; the user grants it in Settings, so lint is told to ignore the warning -->
     <uses-permission
         android:name="android.permission.PACKAGE_USAGE_STATS"
         tools:ignore="ProtectedPermissions" />
+    <!-- Show the forgot-code countdown notification (runtime prompt on Android 13+) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- allowBackup=false keeps the passcode hash and timers out of cloud backups.
+         The two backup XML files below are not used while it is false. -->
     <application
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -25,6 +29,9 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Tether">
+
+        <!-- The launcher screen (Round 9). The MAIN and LAUNCHER filter makes it the icon's target.
+             exported=true is required for that. adjustResize shrinks the layout when the keyboard opens. -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -38,7 +45,8 @@
             </intent-filter>
         </activity>
 
-        <!--block activity -->
+        <!-- Block screen (Round 7). Private (exported=false), hidden from Recents,
+             one instance at a time (singleTask). -->
         <activity
             android:name=".blocking.BlockActivity"
             android:exported="false"
@@ -66,6 +74,7 @@
                 android:resource="@xml/accessibility_service_config" />
         </service>
 
+        <!-- Passcode prompt over protected settings pages (Round 6), same flags as the block screen -->
         <activity
             android:name=".protection.GuardActivity"
             android:exported="false"
@@ -73,6 +82,8 @@
             android:launchMode="singleTask"
             android:theme="@style/Theme.Tether" />
 
+        <!-- Device admin hook (Round 6). Only the system may bind (BIND_DEVICE_ADMIN).
+             The meta-data names the policy file, and the intent filter lists Tether as an admin candidate. -->
         <receiver
             android:name=".protection.TetherAdminReceiver"
             android:exported="true"
