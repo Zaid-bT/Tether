@@ -70,7 +70,7 @@ fun SetupPasscodeScreen(modifier: Modifier = Modifier, onDone: () -> Unit) {
     }
 }
 
-// Popup asking for the code before lowering time limit
+// Popup asking for the code before raising time limit (loosening)
 @Composable
 fun PasscodeDialog(onSuccess: () -> Unit, onDismiss: () -> Unit) {
     val context = LocalContext.current
